@@ -36,6 +36,7 @@ set(TEST_SOURCES
     SkinStorage_test.cpp
     OfflineSkinApply_test.cpp
     ExternalGameInstance_test.cpp
+    NextgenTheme_test.cpp
 )
 
 # NOTE(@getchoo): Very funny way of aliasing the Qt generated `main` test functions to respective filenames

@@ -42,6 +42,7 @@
 #include "BuildConfig.h"
 #include "ui/themes/ITheme.h"
 #include "ui/themes/ThemeManager.h"
+#include "ui/dialogs/NextgenThemeEditorDialog.h"
 
 #include <Application.h>
 #include "settings/SettingsObject.h"
@@ -88,6 +89,14 @@ AppearanceWidget::AppearanceWidget(bool themesOnly, QWidget* parent)
     connect(m_ui->catPackFolder, &QPushButton::clicked, this,
             [] { DesktopServices::openPath(APPLICATION->themeManager()->getCatPacksFolder().path()); });
     connect(m_ui->reloadThemesButton, &QPushButton::pressed, this, &AppearanceWidget::loadThemeSettings);
+    connect(m_ui->themeEditorButton, &QPushButton::clicked, this, [this] {
+        NextgenThemeEditorDialog dialog(this);
+        connect(&dialog, &NextgenThemeEditorDialog::themeApplied, this, &AppearanceWidget::loadThemeSettings);
+        dialog.exec();
+    });
+    if (themesOnly) {
+        m_ui->themeEditorButton->hide();
+    }
 }
 
 AppearanceWidget::~AppearanceWidget()
