@@ -489,6 +489,8 @@ set(API_SOURCES
     modplatform/PackUpgradeResolver.h
     modplatform/PackUpgradeTask.cpp
     modplatform/PackUpgradeTask.h
+    modplatform/PerfModInjection.cpp
+    modplatform/PerfModInjection.h
     modplatform/ModIndex.cpp
     modplatform/ResourceType.h
     modplatform/ResourceType.cpp
@@ -1060,6 +1062,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/HealthDialog.h
     ui/dialogs/PackUpgradeDialog.cpp
     ui/dialogs/PackUpgradeDialog.h
+    ui/dialogs/PerfModDialog.cpp
+    ui/dialogs/PerfModDialog.h
     ui/dialogs/ConfigTransferDialog.h
     ui/dialogs/CopyInstanceDialog.cpp
     ui/dialogs/CopyInstanceDialog.h

@@ -108,6 +108,8 @@ class MainWindow : public QMainWindow {
 
     void on_actionUpgradeInstance_triggered();
 
+    void on_actionPerfMods_triggered();
+
     void on_actionChangeInstGroup_triggered();
 
     void on_actionChangeInstIcon_triggered();

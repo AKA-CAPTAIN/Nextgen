@@ -31,6 +31,7 @@ set(TEST_SOURCES
     PackUpgradePlanner_test.cpp
     PackUpgradeApply_test.cpp
     PackRollback_test.cpp
+    PerfModInjection_test.cpp
     InstanceLockfile_test.cpp
     SkinStorage_test.cpp
 )
