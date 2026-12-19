@@ -23,8 +23,11 @@ struct HealthFinding {
     QString id;
     QString title;
     QString detail;
-    /// Mod files that a fix could disable (relative to the mods folder).
+    /// Mod files a fix can act on, relative to the mods folder. Normally the
+    /// files a fix would disable; for "enable-mods" the disabled files.
     QStringList fixableFiles;
+    /// A follow-up action the UI can offer: "java", "memory" or "enable-mods".
+    QString action;
 };
 
 namespace InstanceHealth {

@@ -156,6 +156,16 @@ MinecraftSettingsWidget::MinecraftSettingsWidget(MinecraftInstance* instance, QW
     loadSettings();
 }
 
+void MinecraftSettingsWidget::selectTab(const QString& objectName)
+{
+    for (int i = 0; i < m_ui->settingsTabs->count(); ++i) {
+        if (m_ui->settingsTabs->widget(i)->objectName() == objectName) {
+            m_ui->settingsTabs->setCurrentIndex(i);
+            return;
+        }
+    }
+}
+
 MinecraftSettingsWidget::~MinecraftSettingsWidget()
 {
     delete m_ui;

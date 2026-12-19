@@ -17,8 +17,7 @@ class InstanceHealthTest : public QObject {
 
     void fabricMetadataArrayRequirement()
     {
-        const auto meta = InstanceHealth::parseFabricMetadata(
-            R"({"id":"x","depends":{"minecraft":[">=1.20.1","<1.21"]}})");
+        const auto meta = InstanceHealth::parseFabricMetadata(R"({"id":"x","depends":{"minecraft":[">=1.20.1","<1.21"]}})");
         QCOMPARE(meta.minecraftRequirement, QString(">=1.20.1 <1.21"));
     }
 
@@ -61,7 +60,6 @@ class InstanceHealthTest : public QObject {
         QVERIFY(!InstanceHealth::rangeAllows(">=26.3-rc.1", "26.2"));
     }
 
-
     void knownConflicts()
     {
         QMap<QString, QStringList> modIds;
@@ -86,7 +84,8 @@ class InstanceHealthTest : public QObject {
             "InvalidMixinException: Mixin apply failed\nMod ID: sodium\norg.spongepowered.asm.mixin.injection");
         bool found = false;
         for (const auto& f : findings) {
-            if (f.id == "crash:mixin" && f.detail.contains("sodium")) found = true;
+            if (f.id == "crash:mixin" && f.detail.contains("sodium"))
+                found = true;
         }
         QVERIFY(found);
     }
@@ -99,11 +98,7 @@ class InstanceHealthTest : public QObject {
         QCOMPARE(findings[0].level, HealthFinding::Level::Info);
     }
 
-    void emptyCrashReportHasNoFindings()
-    {
-        QVERIFY(InstanceHealth::analyzeCrashReport("   ").isEmpty());
-    }
-
+    void emptyCrashReportHasNoFindings() { QVERIFY(InstanceHealth::analyzeCrashReport("   ").isEmpty()); }
 
     void disableAndEnableModFile()
     {
@@ -130,6 +125,34 @@ class InstanceHealthTest : public QObject {
         QVERIFY(InstanceHealthFix::disableModFile(root.path(), "nope.jar").isEmpty());
         QVERIFY(!InstanceHealthFix::enableModFile(root.path(), "nope.jar.disabled"));
         QVERIFY(InstanceHealthFix::modsDir("/nonexistent").isEmpty());
+    }
+
+    void checkInstanceOffersFixActions()
+    {
+        QTemporaryDir root;
+        QDir().mkpath(root.path() + "/minecraft/mods");
+        QFile disabled(root.path() + "/minecraft/mods/old.jar.disabled");
+        QVERIFY(disabled.open(QIODevice::WriteOnly));
+        disabled.write("jar");
+        disabled.close();
+        QFile cfg(root.path() + "/instance.cfg");
+        QVERIFY(cfg.open(QIODevice::WriteOnly));
+        cfg.write("[General]\nOverrideMemory=true\nMaxMemAlloc=1024\nOverrideJavaLocation=true\nJavaPath=/nonexistent/java\n");
+        cfg.close();
+
+        const auto findings = InstanceHealth::checkInstance(root.path());
+        bool memoryFix = false, javaFix = false, enableFix = false;
+        for (const auto& f : findings) {
+            if (f.id == "low-memory" && f.action == "memory")
+                memoryFix = true;
+            if (f.id == "java-missing" && f.action == "java")
+                javaFix = true;
+            if (f.id == "disabled-mods" && f.action == "enable-mods" && f.fixableFiles.contains("old.jar.disabled"))
+                enableFix = true;
+        }
+        QVERIFY(memoryFix);
+        QVERIFY(javaFix);
+        QVERIFY(enableFix);
     }
 
     void duplicateMods()

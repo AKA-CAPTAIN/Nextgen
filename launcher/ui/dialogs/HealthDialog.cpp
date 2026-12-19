@@ -18,9 +18,14 @@
 #include <QScrollArea>
 #include <QVBoxLayout>
 
+#include "Application.h"
 #include "BaseInstance.h"
 #include "health/InstanceHealth.h"
 #include "health/InstanceHealthFix.h"
+#include "minecraft/MinecraftInstance.h"
+#include "ui/InstanceWindow.h"
+#include "ui/pages/BasePage.h"
+#include "ui/widgets/MinecraftSettingsWidget.h"
 
 HealthDialog::HealthDialog(BaseInstance* instance, QWidget* parent) : QDialog(parent), m_instance(instance)
 {
@@ -59,15 +64,15 @@ void HealthDialog::refresh()
     }
 
     const auto findings = InstanceHealth::checkInstance(m_instance->instanceRoot());
-    m_summary->setText(findings.isEmpty() ? tr("Everything looks fine.")
-                                          : tr("%1 finding(s). Fixes are one click and can be undone by re-enabling the file.")
-                                                .arg(findings.size()));
+    m_summary->setText(findings.isEmpty()
+                           ? tr("Everything looks fine.")
+                           : tr("%1 finding(s). Fixes are one click and can be undone by re-enabling the file.").arg(findings.size()));
 
     for (const auto& finding : findings) {
         auto* box = new QFrame(this);
         box->setFrameShape(QFrame::StyledPanel);
         auto* boxLayout = new QVBoxLayout(box);
-        const QString level = finding.level == HealthFinding::Level::Critical ? "CRIT"
+        const QString level = finding.level == HealthFinding::Level::Critical  ? "CRIT"
                               : finding.level == HealthFinding::Level::Warning ? "WARN"
                                                                                : "INFO";
         auto* title = new QLabel(QString("<b>[%1] %2</b>").arg(level, finding.title.toHtmlEscaped()), box);
@@ -77,19 +82,47 @@ void HealthDialog::refresh()
         boxLayout->addWidget(title);
         boxLayout->addWidget(detail);
 
+        if (finding.action == "java" || finding.action == "memory") {
+            auto* row = new QHBoxLayout();
+            auto* open = new QPushButton(finding.action == "java" ? tr("Open Java settings") : tr("Open memory settings"), box);
+            connect(open, &QPushButton::clicked, this, [this] { openSettings("javaPage"); });
+            row->addWidget(open);
+            row->addStretch();
+            boxLayout->addLayout(row);
+        }
+
+        const bool enableAction = finding.action == "enable-mods";
         for (const QString& file : finding.fixableFiles) {
             auto* row = new QHBoxLayout();
-            auto* disable = new QPushButton(tr("Disable %1").arg(file), box);
-            connect(disable, &QPushButton::clicked, this, [this, file] {
-                const QString disabled = InstanceHealthFix::disableModFile(m_instance->instanceRoot(), file);
-                if (!disabled.isEmpty()) {
-                    refresh();
+            auto* button = new QPushButton(
+                enableAction ? tr("Enable %1").arg(file.chopped(QString(".disabled").size())) : tr("Disable %1").arg(file), box);
+            connect(button, &QPushButton::clicked, this, [this, file, enableAction] {
+                if (enableAction) {
+                    InstanceHealthFix::enableModFile(m_instance->instanceRoot(), file);
+                } else {
+                    InstanceHealthFix::disableModFile(m_instance->instanceRoot(), file);
                 }
+                refresh();
             });
-            row->addWidget(disable);
+            row->addWidget(button);
             row->addStretch();
             boxLayout->addLayout(row);
         }
         m_findingsLayout->addWidget(box);
     }
+}
+
+void HealthDialog::openSettings(const QString& tab)
+{
+    auto* instance = dynamic_cast<MinecraftInstance*>(m_instance);
+    if (!instance) {
+        return;
+    }
+    auto* window = APPLICATION->showInstanceWindow(instance, "settings");
+    if (window) {
+        if (auto* settings = dynamic_cast<MinecraftSettingsWidget*>(window->selectedPage())) {
+            settings->selectTab(tab);
+        }
+    }
+    accept();
 }

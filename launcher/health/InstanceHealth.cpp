@@ -126,25 +126,34 @@ bool rangeAllows(const QString& requirement, const QString& version)
         }
         const int cmp = compareVersions(version, target);
         if (op.isEmpty() || op == "=") {
-            if (cmp != 0) return false;
+            if (cmp != 0)
+                return false;
         } else if (op == ">=") {
-            if (cmp < 0) return false;
+            if (cmp < 0)
+                return false;
         } else if (op == ">") {
-            if (cmp <= 0) return false;
+            if (cmp <= 0)
+                return false;
         } else if (op == "<=") {
-            if (cmp > 0) return false;
+            if (cmp > 0)
+                return false;
         } else if (op == "<") {
-            if (cmp >= 0) return false;
+            if (cmp >= 0)
+                return false;
         } else if (op == "~") {
             const auto t = versionParts(target);
             const auto v = versionParts(version);
-            if (cmp < 0) return false;
-            if (t.size() >= 2 && v.size() >= 2 && (t[0] != v[0] || t[1] != v[1])) return false;
+            if (cmp < 0)
+                return false;
+            if (t.size() >= 2 && v.size() >= 2 && (t[0] != v[0] || t[1] != v[1]))
+                return false;
         } else if (op == "^") {
             const auto t = versionParts(target);
             const auto v = versionParts(version);
-            if (cmp < 0) return false;
-            if (!t.isEmpty() && !v.isEmpty() && t[0] != v[0]) return false;
+            if (cmp < 0)
+                return false;
+            if (!t.isEmpty() && !v.isEmpty() && t[0] != v[0])
+                return false;
         }
     }
     return true;
@@ -283,8 +292,12 @@ QVector<HealthFinding> checkInstance(const QString& instanceDir)
     if (cfg.value("OverrideMemory", false).toBool()) {
         const int maxMem = cfg.value("MaxMemAlloc", 0).toInt();
         if (maxMem > 0 && maxMem < 2048) {
-            findings.append({ Level::Warning, "low-memory", "Low memory allocation",
-                              QString("%1 MB is below the recommended 2 GB minimum").arg(maxMem) });
+            findings.append({ Level::Warning,
+                              "low-memory",
+                              "Low memory allocation",
+                              QString("%1 MB is below the recommended 2 GB minimum").arg(maxMem),
+                              {},
+                              "memory" });
         }
     }
 
@@ -298,11 +311,15 @@ QVector<HealthFinding> checkInstance(const QString& instanceDir)
         const int major = parseJavaMajor(output);
         const int required = requiredJavaMajor(mcVersion);
         if (major > 0 && required > 0 && major < required) {
-            findings.append({ Level::Critical, "java-too-old", "Java is too old for this Minecraft version",
-                              QString("Java %1 found, Java %2+ is needed for Minecraft %3").arg(major).arg(required).arg(mcVersion) });
+            findings.append({ Level::Critical,
+                              "java-too-old",
+                              "Java is too old for this Minecraft version",
+                              QString("Java %1 found, Java %2+ is needed for Minecraft %3").arg(major).arg(required).arg(mcVersion),
+                              {},
+                              "java" });
         }
     } else {
-        findings.append({ Level::Warning, "java-missing", "No Java runtime found", javaExe });
+        findings.append({ Level::Warning, "java-missing", "No Java runtime found", javaExe, {}, "java" });
     }
 
     QString gameDir = QDir(instanceDir).filePath("minecraft");
@@ -329,11 +346,11 @@ QVector<HealthFinding> checkInstance(const QString& instanceDir)
     }
 
     QMap<QString, QStringList> modIds;
-    int disabled = 0;
+    QStringList disabledFiles;
     for (const QFileInfo& info : modsDir.entryInfoList(QDir::Files)) {
         const QString name = info.fileName();
         if (name.endsWith(".disabled")) {
-            ++disabled;
+            disabledFiles.append(name);
             continue;
         }
         if (!name.endsWith(".jar")) {
@@ -358,8 +375,10 @@ QVector<HealthFinding> checkInstance(const QString& instanceDir)
     }
     findings += duplicateModFindings(modIds);
     findings += knownConflictFindings(modIds);
-    if (disabled > 0) {
-        findings.append({ Level::Info, "disabled-mods", "Disabled mods", QString("%1 disabled mod file(s)").arg(disabled) });
+    if (!disabledFiles.isEmpty()) {
+        findings.append({ Level::Info, "disabled-mods", "Disabled mods",
+                          QString("%1 disabled mod file(s). Enable one if it was turned off by accident.").arg(disabledFiles.size()),
+                          disabledFiles, "enable-mods" });
     }
     return findings;
 }
@@ -418,11 +437,10 @@ QVector<HealthFinding> knownConflictFindings(const QMap<QString, QStringList>& m
         if (!hasFirst || !hasSecond) {
             continue;
         }
-        findings.append({ Level::Critical, QString("conflict:%1:%2").arg(rule.first, rule.second),
-                          "Two mods that cannot work together", QString("%1 and %2 are both installed. %3: %4 / %5")
-                                                                    .arg(rule.first, rule.second, rule.why,
-                                                                         joinIds(rule.first, modIds[rule.first]),
-                                                                         joinIds(rule.second, modIds[rule.second])),
+        findings.append({ Level::Critical, QString("conflict:%1:%2").arg(rule.first, rule.second), "Two mods that cannot work together",
+                          QString("%1 and %2 are both installed. %3: %4 / %5")
+                              .arg(rule.first, rule.second, rule.why, joinIds(rule.first, modIds[rule.first]),
+                                   joinIds(rule.second, modIds[rule.second])),
                           modIds[rule.second] });
     }
     return findings;
@@ -444,27 +462,27 @@ QVector<HealthFinding> analyzeCrashReport(const QString& text)
         findings.append({ Level::Critical, "crash:duplicate-mods", "The game crashed on duplicate mods",
                           "Two files provide the same mod. Remove one of them in mods/." });
     }
-    if (text.contains("Mixin apply failed") || text.contains("MixinTransformerError") || text.contains("mixin.injection")
-        || text.contains("InvalidMixinException")) {
+    if (text.contains("Mixin apply failed") || text.contains("MixinTransformerError") || text.contains("mixin.injection") ||
+        text.contains("InvalidMixinException")) {
         findings.append({ Level::Critical, "crash:mixin", "A Mixin failed to apply",
                           (suspect.isEmpty() ? QString("A mod injects code that conflicts with another.")
-                                             : QString("The suspect mod is %1 (or its target).").arg(suspect))
-                              + " Disable it or update it for this Minecraft version." });
+                                             : QString("The suspect mod is %1 (or its target).").arg(suspect)) +
+                              " Disable it or update it for this Minecraft version." });
     }
     if (text.contains("Incompatible mod set") || text.contains("requires minecraft") || text.contains("requires version")) {
         findings.append({ Level::Warning, "crash:incompatible", "Mods disagree about versions",
-                          (suspect.isEmpty() ? QString() : QString("%1 is involved. ").arg(suspect))
-                              + "Install mods built for this exact Minecraft version and loader." });
+                          (suspect.isEmpty() ? QString() : QString("%1 is involved. ").arg(suspect)) +
+                              "Install mods built for this exact Minecraft version and loader." });
     }
     if (text.contains("NoSuchMethodError") || text.contains("NoClassDefFoundError") || text.contains("ClassNotFoundException")) {
         findings.append({ Level::Warning, "crash:class-mismatch", "A mod was built for another version",
-                          (suspect.isEmpty() ? QString("A class is missing.") : QString("The suspect mod is %1.").arg(suspect))
-                              + " Usually one mod targets an older game or loader than you run." });
+                          (suspect.isEmpty() ? QString("A class is missing.") : QString("The suspect mod is %1.").arg(suspect)) +
+                              " Usually one mod targets an older game or loader than you run." });
     }
     if (text.contains("has failed to load correctly") || text.contains("LoadingFailedException") || text.contains("Failed to load mod")) {
         findings.append({ Level::Critical, "crash:load-failed", "A mod failed to load",
-                          (suspect.isEmpty() ? QString() : QString("The suspect mod is %1. ").arg(suspect))
-                              + "Check its dependencies and its log lines in latest.log." });
+                          (suspect.isEmpty() ? QString() : QString("The suspect mod is %1. ").arg(suspect)) +
+                              "Check its dependencies and its log lines in latest.log." });
     }
     if (findings.isEmpty()) {
         findings.append({ Level::Info, "crash:unknown", "A crash report was found but no known pattern matched",

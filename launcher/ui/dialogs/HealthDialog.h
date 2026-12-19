@@ -27,6 +27,7 @@ class HealthDialog : public QDialog {
 
    private:
     void refresh();
+    void openSettings(const QString& tab);
 
     BaseInstance* m_instance;
     QVBoxLayout* m_findingsLayout;

@@ -51,6 +51,7 @@ class MinecraftSettingsWidget : public QWidget {
 
     void loadSettings();
     void saveSettings();
+    void selectTab(const QString& objectName);
 
    private:
     void openGlobalSettings();
