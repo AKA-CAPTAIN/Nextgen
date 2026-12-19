@@ -281,6 +281,8 @@ set(MINECRAFT_SOURCES
     minecraft/launch/AutoInstallJava.h
 
     minecraft/GradleSpecifier.h
+    minecraft/ExternalGameInstance.cpp
+    minecraft/ExternalGameInstance.h
     minecraft/MinecraftInstance.cpp
     minecraft/MinecraftInstance.h
     minecraft/LaunchProfile.cpp
@@ -927,6 +929,8 @@ SET(LAUNCHER_SOURCES
     ui/pages/instance/ShaderPackPage.cpp
     ui/pages/instance/ModFolderPage.cpp
     ui/pages/instance/ModFolderPage.h
+    ui/pages/instance/ExternalGamePage.cpp
+    ui/pages/instance/ExternalGamePage.h
     ui/pages/instance/NotesPage.cpp
     ui/pages/instance/NotesPage.h
     ui/pages/instance/LogPage.cpp
@@ -1064,6 +1068,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/HealthDialog.h
     ui/dialogs/PackUpgradeDialog.cpp
     ui/dialogs/PackUpgradeDialog.h
+    ui/dialogs/ExternalGameDialog.cpp
+    ui/dialogs/ExternalGameDialog.h
     ui/dialogs/PerfModDialog.cpp
     ui/dialogs/PerfModDialog.h
     ui/dialogs/OfflineSkinDialog.cpp

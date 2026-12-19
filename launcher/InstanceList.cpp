@@ -58,6 +58,7 @@
 
 #include "InstanceTask.h"
 #include "WatchLock.h"
+#include "minecraft/ExternalGameInstance.h"
 #include "minecraft/MinecraftInstance.h"
 #include "settings/INISettingsObject.h"
 
@@ -710,12 +711,15 @@ std::unique_ptr<MinecraftInstance> InstanceList::loadInstance(const InstanceId& 
     instanceSettings->registerSetting("InstanceType", "");
 
     const QString instType = instanceSettings->get("InstanceType").toString();
-    if (!instType.isEmpty() && instType != "OneSix") {
+    std::unique_ptr<MinecraftInstance> inst;
+    if (instType == ExternalGameInstance::InstanceType) {
+        inst = std::make_unique<ExternalGameInstance>(m_globalSettings, std::move(instanceSettings), instanceRoot);
+    } else if (instType.isEmpty() || instType == "OneSix") {
+        inst = std::make_unique<MinecraftInstance>(m_globalSettings, std::move(instanceSettings), instanceRoot);
+    } else {
         qDebug() << "Instance " << id << "has invalid type" << instType;
         return nullptr;
     }
-
-    auto inst = std::make_unique<MinecraftInstance>(m_globalSettings, std::move(instanceSettings), instanceRoot);
     qDebug() << "Loaded instance" << inst->name() << "from" << inst->instanceRoot();
 
     auto shortcut = inst->shortcuts();

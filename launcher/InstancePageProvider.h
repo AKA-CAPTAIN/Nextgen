@@ -4,6 +4,7 @@
 #include "minecraft/MinecraftInstance.h"
 #include "ui/pages/BasePage.h"
 #include "ui/pages/BasePageProvider.h"
+#include "ui/pages/instance/ExternalGamePage.h"
 #include "ui/pages/instance/InstanceSettingsPage.h"
 #include "ui/pages/instance/LogPage.h"
 #include "ui/pages/instance/ManagedPackPage.h"
@@ -28,6 +29,13 @@ class InstancePageProvider : protected QObject, public BasePageProvider {
     {
         QList<BasePage*> values;
         values.append(new LogPage(inst));
+        if (inst->instanceType() == "ExternalGame") {
+            values.append(new ExternalGamePage(inst));
+            values.append(new NotesPage(inst));
+            values.append(new ScreenshotsPage(FS::PathCombine(inst->gameRoot(), "screenshots")));
+            values.append(new OtherLogsPage("logs", tr("Other Logs"), "Other-Logs", inst));
+            return values;
+        }
         values.append(new VersionPage(inst));
         values.append(ManagedPackPage::createPage(inst));
         auto modsPage = new ModFolderPage(inst, inst->loaderModList());

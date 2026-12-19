@@ -69,6 +69,15 @@ void LaunchController::executeTask()
         return;
     }
 
+    if (m_instance->instanceType() == "ExternalGame") {
+        // External games do not need an account, Java, or any Minecraft metadata.
+        m_session = std::make_shared<AuthSession>();
+        m_session->launchMode = LaunchMode::Offline;
+        m_actualLaunchMode = LaunchMode::Offline;
+        launchInstance();
+        return;
+    }
+
     if (!JavaCommon::checkJVMArgs(m_instance->settings()->get("JvmArgs").toString(), m_parentWidget)) {
         emitFailed(tr("Invalid Java arguments specified. Please fix this first."));
         return;

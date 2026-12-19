@@ -95,6 +95,7 @@
 
 #include "ui/dialogs/AboutDialog.h"
 #include "ui/dialogs/ConfigTransferDialog.h"
+#include "ui/dialogs/ExternalGameDialog.h"
 #include "ui/dialogs/HealthDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
@@ -165,6 +166,13 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(upgradeAction, &QAction::triggered, this, &MainWindow::on_actionUpgradeInstance_triggered);
         auto* perfAction = new QAction(tr("Recommended performance mods..."), this);
         connect(perfAction, &QAction::triggered, this, &MainWindow::on_actionPerfMods_triggered);
+        auto* externalAction = new QAction(tr("New external game..."), this);
+        connect(externalAction, &QAction::triggered, this, &MainWindow::on_actionNewExternalGame_triggered);
+        for (auto* object : ui->actionAddInstance->associatedObjects()) {
+            if (auto* menu = qobject_cast<QMenu*>(object)) {
+                menu->insertAction(ui->actionAddInstance, externalAction);
+            }
+        }
         for (auto* object : ui->actionCopyInstance->associatedObjects()) {
             if (auto* menu = qobject_cast<QMenu*>(object)) {
                 menu->insertAction(ui->actionCopyInstance, perfAction);
@@ -920,6 +928,16 @@ void MainWindow::on_actionPerfMods_triggered()
         return;
     PerfModDialog dialog(m_selectedInstance, this);
     dialog.exec();
+}
+
+void MainWindow::on_actionNewExternalGame_triggered()
+{
+    auto* instances = APPLICATION->instances();
+    ExternalGameDialog dialog(instances->primaryDir(), this);
+    if (dialog.exec() != QDialog::Accepted) {
+        return;
+    }
+    instances->loadList();
 }
 
 void MainWindow::on_actionTransferSettings_triggered()

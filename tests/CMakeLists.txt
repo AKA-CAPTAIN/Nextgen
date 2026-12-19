@@ -35,6 +35,7 @@ set(TEST_SOURCES
     InstanceLockfile_test.cpp
     SkinStorage_test.cpp
     OfflineSkinApply_test.cpp
+    ExternalGameInstance_test.cpp
 )
 
 # NOTE(@getchoo): Very funny way of aliasing the Qt generated `main` test functions to respective filenames
