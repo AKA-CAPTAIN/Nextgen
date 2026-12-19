@@ -30,13 +30,6 @@ class POTranslatorTest : public QObject {
         QCOMPARE(translator.translate("", "Unknown", nullptr, -1), QString());
     }
 
-    void bundledIraqiFileLoads()
-    {
-        Q_INIT_RESOURCE(local);
-        POTranslator translator(":/translations/local/ar_IQ.po");
-        QVERIFY(!translator.isEmpty());
-        QCOMPARE(translator.translate("", "Settings", nullptr, -1), QString("الإعدادات"));
-    }
 
     void missingFileIsEmpty()
     {

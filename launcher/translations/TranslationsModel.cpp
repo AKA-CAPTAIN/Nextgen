@@ -91,8 +91,6 @@ struct Language {
             result = u8"繁體中文 (香港)";
         } else if (key == "nan") {
             result = u8"閩南語";  // Using traditional Chinese script. Not sure if we should use simplified instead?
-        } else if (key == "ar_IQ") {
-            result = u8"العربية (العراقية)";
         } else {
             result = locale.nativeLanguageName();
         }
@@ -368,12 +366,6 @@ void TranslationsModel::reloadLocalFiles()
             }
             if (b.key == systemLocale || b.key == systemLanguage) {
                 return false;
-            }
-            if (a.key == "ar_IQ" && b.key == "ar") {
-                return false;
-            }
-            if (b.key == "ar_IQ" && a.key == "ar") {
-                return true;
             }
         }
         return a.languageName().toLower() < b.languageName().toLower();
