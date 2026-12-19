@@ -36,6 +36,7 @@
 
 #include "TranslationsModel.h"
 
+#include <QApplication>
 #include <QDebug>
 #include <algorithm>
 #include <memory>
@@ -90,6 +91,8 @@ struct Language {
             result = u8"繁體中文 (香港)";
         } else if (key == "nan") {
             result = u8"閩南語";  // Using traditional Chinese script. Not sure if we should use simplified instead?
+        } else if (key == "ar_IQ") {
+            result = u8"العربية (العراقية)";
         } else {
             result = locale.nativeLanguageName();
         }
@@ -121,7 +124,8 @@ struct Language {
     bool isIdenticalTo(const Language& other) const
     {
         return (key == other.key && fileName == other.fileName && fileSize == other.fileSize && fileSha1 == other.fileSha1 &&
-                translated == other.translated && fuzzy == other.fuzzy && total == other.total && localFileType == other.localFileType);
+                translated == other.translated && fuzzy == other.fuzzy && total == other.total && localFileType == other.localFileType &&
+                localPath == other.localPath);
     }
 
     Language& apply(const Language& other)
@@ -136,6 +140,7 @@ struct Language {
         fuzzy = other.fuzzy;
         total = other.total;
         localFileType = other.localFileType;
+        localPath = other.localPath;
         return *this;
     }
 
@@ -144,6 +149,7 @@ struct Language {
     bool updated;
 
     QString fileName = QString();
+    QString localPath;
     std::size_t fileSize = 0;
     QString fileSha1 = QString();
 
@@ -183,6 +189,9 @@ TranslationsModel::TranslationsModel(const QString& path, QObject* parent) : QAb
     d->m_selectedLanguage = APPLICATION->settings()->get("Language").toString();
     FS::ensureFolderPathExists(path);
     reloadLocalFiles();
+    if (!d->m_selectedLanguage.isEmpty()) {
+        selectLanguage(d->m_selectedLanguage);
+    }
 
     d->watcher = new QFileSystemWatcher(this);
     connect(d->watcher, &QFileSystemWatcher::directoryChanged, this, &TranslationsModel::translationDirChanged);
@@ -287,11 +296,36 @@ void TranslationsModel::reloadLocalFiles()
         auto langIter = languages.find(langCode);
         if (langIter != languages.end()) {
             auto& language = *langIter;
-            language.localFileType = std::max(fileType, language.localFileType);
+            if (fileType >= language.localFileType) {
+                language.localFileType = fileType;
+                language.localPath = entry.absoluteFilePath();
+            }
         } else {
             if (fileType == FileType::Po) {
                 Language localFound(langCode);
                 localFound.localFileType = FileType::Po;
+                localFound.localPath = entry.absoluteFilePath();
+                languages.insert(langCode, localFound);
+            }
+        }
+    }
+
+    // Translations shipped with the fork live in a resource folder so they are
+    // available even when the remote index cannot be reached.
+    QDir bundled(":/translations/local");
+    if (bundled.exists()) {
+        for (const auto& entry : bundled.entryInfoList({ "*.po" }, QDir::Files)) {
+            const QString langCode = entry.baseName();
+            auto langIter = languages.find(langCode);
+            if (langIter != languages.end()) {
+                if (langIter->localFileType < FileType::Po) {
+                    langIter->localFileType = FileType::Po;
+                    langIter->localPath = entry.absoluteFilePath();
+                }
+            } else {
+                Language localFound(langCode);
+                localFound.localFileType = FileType::Po;
+                localFound.localPath = entry.absoluteFilePath();
                 languages.insert(langCode, localFound);
             }
         }
@@ -334,6 +368,12 @@ void TranslationsModel::reloadLocalFiles()
             }
             if (b.key == systemLocale || b.key == systemLanguage) {
                 return false;
+            }
+            if (a.key == "ar_IQ" && b.key == "ar") {
+                return false;
+            }
+            if (b.key == "ar_IQ" && a.key == "ar") {
+                return true;
             }
         }
         return a.languageName().toLower() < b.languageName().toLower();
@@ -471,6 +511,9 @@ bool TranslationsModel::selectLanguage(QString key) const
      */
     const bool useSystemLocale = APPLICATION->settings()->get("UseSystemLocale").toBool();
     QLocale::setDefault(useSystemLocale ? QLocale::system() : QLocale(langCode));
+    if (qApp) {
+        qApp->setLayoutDirection(QLocale(langCode).textDirection());
+    }
 
     // if it's the default UI language, finish
     if (langCode == g_defaultLangCode) {
@@ -496,7 +539,8 @@ bool TranslationsModel::selectLanguage(QString key) const
 
     if (langPtr->localFileType == FileType::Po) {
         qDebug() << "Loading Application Language File for" << langCode.toLocal8Bit().constData() << "...";
-        d->m_appTranslator = std::make_unique<POTranslator>(FS::PathCombine(d->m_dir.path(), langCode + ".po"));
+        const QString poPath = langPtr->localPath.isEmpty() ? FS::PathCombine(d->m_dir.path(), langCode + ".po") : langPtr->localPath;
+        d->m_appTranslator = std::make_unique<POTranslator>(poPath);
         if (!d->m_appTranslator->isEmpty()) {
             if (!QCoreApplication::installTranslator(d->m_appTranslator.get())) {
                 qCritical() << "Installing Application Language File failed.";

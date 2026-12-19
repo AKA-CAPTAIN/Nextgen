@@ -33,6 +33,7 @@ set(TEST_SOURCES
     PackRollback_test.cpp
     PerfModInjection_test.cpp
     InstanceLockfile_test.cpp
+    POTranslator_test.cpp
     SkinStorage_test.cpp
     OfflineSkinApply_test.cpp
     ExternalGameInstance_test.cpp
