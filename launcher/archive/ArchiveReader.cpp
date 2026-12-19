@@ -202,6 +202,12 @@ Result<> ArchiveReader::File::writeFile(archive* out, const QString& targetFileN
     if (root.has_value() && willEscapeRoot(root.value(), entry)) {
         return std::unexpected{ "File is outside root" };
     }
+    // Never create links while extracting an untrusted archive: a symlink that
+    // passes the lexical check can still redirect a later entry outside the root.
+    if (root.has_value() && archive_entry_filetype(entry) == AE_IFLNK) {
+        qWarning() << "Skipping a symlink entry from an archive:" << archive_entry_pathname(entry);
+        return {};
+    }
     if (archive_write_header(out, entry) < ARCHIVE_OK) {
         return std::unexpected{ QString("Failed to write header: %1").arg(archive_error_string(out)) };
     }

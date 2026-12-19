@@ -26,6 +26,16 @@ set(CORE_SOURCES
     MMCZip.cpp
     archive/ArchiveReader.cpp
     archive/ArchiveReader.h
+    skins/SkinStorage.cpp
+    skins/SkinStorage.h
+    health/InstanceHealth.cpp
+    health/InstanceHealth.h
+    health/InstanceHealthFix.cpp
+    health/InstanceHealthFix.h
+    instancetransfer/InstanceConfigTransfer.cpp
+    instancetransfer/InstanceLockfile.cpp
+    instancetransfer/InstanceLockfile.h
+    instancetransfer/InstanceConfigTransfer.h
     archive/ArchiveWriter.cpp
     archive/ArchiveWriter.h
     archive/ExportToZipTask.cpp
@@ -469,6 +479,10 @@ set(META_SOURCES
 
 set(API_SOURCES
     modplatform/ModIndex.h
+    modplatform/PackRollback.cpp
+    modplatform/PackRollback.h
+    modplatform/PackUpgradePlanner.cpp
+    modplatform/PackUpgradePlanner.h
     modplatform/ModIndex.cpp
     modplatform/ResourceType.h
     modplatform/ResourceType.cpp
@@ -852,6 +866,8 @@ SET(LAUNCHER_SOURCES
     ui/themes/CustomTheme.h
     ui/themes/DarkTheme.cpp
     ui/themes/DarkTheme.h
+    ui/themes/NextgenTheme.cpp
+    ui/themes/NextgenTheme.h
     ui/themes/ITheme.cpp
     ui/themes/ITheme.h
     ui/themes/HintOverrideProxyStyle.cpp
@@ -1033,6 +1049,10 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/ProfileSelectDialog.h
     ui/dialogs/ProfileSetupDialog.cpp
     ui/dialogs/ProfileSetupDialog.h
+    ui/dialogs/ConfigTransferDialog.cpp
+    ui/dialogs/HealthDialog.cpp
+    ui/dialogs/HealthDialog.h
+    ui/dialogs/ConfigTransferDialog.h
     ui/dialogs/CopyInstanceDialog.cpp
     ui/dialogs/CopyInstanceDialog.h
     ui/dialogs/CreateShortcutDialog.cpp

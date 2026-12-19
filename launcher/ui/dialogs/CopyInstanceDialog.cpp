@@ -79,6 +79,7 @@ CopyInstanceDialog::CopyInstanceDialog(BaseInstance* original, QWidget* parent)
     ui->copyShaderPacksCheckbox->setChecked(m_selectedOptions.isCopyShaderPacksEnabled());
     ui->copyServersCheckbox->setChecked(m_selectedOptions.isCopyServersEnabled());
     ui->copyModsCheckbox->setChecked(m_selectedOptions.isCopyModsEnabled());
+    ui->copyConfigsCheckbox->setChecked(m_selectedOptions.isCopyConfigsEnabled());
     ui->copyScreenshotsCheckbox->setChecked(m_selectedOptions.isCopyScreenshotsEnabled());
 
     ui->symbolicLinksCheckbox->setChecked(m_selectedOptions.isUseSymLinksEnabled());
@@ -166,6 +167,7 @@ void CopyInstanceDialog::checkAllCheckboxes(const bool& b)
     ui->copyShaderPacksCheckbox->setChecked(b);
     ui->copyServersCheckbox->setChecked(b);
     ui->copyModsCheckbox->setChecked(b);
+    ui->copyConfigsCheckbox->setChecked(b);
     ui->copyScreenshotsCheckbox->setChecked(b);
 }
 
@@ -269,6 +271,25 @@ void CopyInstanceDialog::on_copyModsCheckbox_stateChanged(int state)
 {
     m_selectedOptions.enableCopyMods(state == Qt::Checked);
     updateSelectAllCheckbox();
+}
+
+void CopyInstanceDialog::on_copyConfigsCheckbox_stateChanged(int state)
+{
+    m_selectedOptions.enableCopyConfigs(state == Qt::Checked);
+    updateSelectAllCheckbox();
+}
+
+void CopyInstanceDialog::on_settingsOnlyButton_clicked()
+{
+    // Keep only the in-game settings: options, servers and mod configs.
+    ui->copySavesCheckbox->setChecked(false);
+    ui->copyResPacksCheckbox->setChecked(false);
+    ui->copyShaderPacksCheckbox->setChecked(false);
+    ui->copyModsCheckbox->setChecked(false);
+    ui->copyScreenshotsCheckbox->setChecked(false);
+    ui->copyGameOptionsCheckbox->setChecked(true);
+    ui->copyServersCheckbox->setChecked(true);
+    ui->copyConfigsCheckbox->setChecked(true);
 }
 
 void CopyInstanceDialog::on_copyScreenshotsCheckbox_stateChanged(int state)

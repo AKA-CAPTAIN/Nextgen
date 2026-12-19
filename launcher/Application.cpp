@@ -80,6 +80,7 @@
 
 #include "ui/pagedialog/PageDialog.h"
 
+#include "health/InstanceHealth.h"
 #include "ui/themes/ThemeManager.h"
 
 #include "ApplicationMessage.h"
@@ -91,6 +92,7 @@
 
 #include <QAccessible>
 #include <QCommandLineParser>
+#include <QTextStream>
 #include <QDebug>
 #include <QDir>
 #include <QFileInfo>
@@ -330,7 +332,8 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
           { "alive", "Write a small '" + g_liveCheckFile + "' file after the launcher starts" },
           { "show-window", "Show the main launcher window (useful in combination with --launch)" },
           { { "I", "import" }, "Import instance or resource from specified local path or URL", "url" },
-          { "show", "Opens the window for the specified instance (by instance ID)", "show" } });
+          { "show", "Opens the window for the specified instance (by instance ID)", "show" },
+          { "check", "Check an instance for problems, print the findings and exit", "instance" } });
     // Has to be positional for some OS to handle that properly
     parser.addPositionalArgument("URL", "Import the resource(s) at the given URL(s) (same as -I / --import)", "[URL...]");
 
@@ -350,6 +353,7 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     m_liveCheck = parser.isSet("alive");
 
     m_instanceIdToShowWindowOf = parser.value("show");
+    m_checkInstanceId = parser.value("check");
     m_showMainWindow = parser.isSet("show-window");
 
     for (const auto& url : parser.values("import")) {
@@ -449,6 +453,27 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
         return;
     }
     m_dataPath = dataPath;
+
+    if (!m_checkInstanceId.isEmpty()) {
+        const auto findings = InstanceHealth::checkInstance(FS::PathCombine(m_dataPath, "instances", m_checkInstanceId));
+        QTextStream out(stdout);
+        int critical = 0;
+        for (const auto& finding : findings) {
+            const char* level = "INFO";
+            if (finding.level == HealthFinding::Level::Critical) {
+                level = "CRIT";
+                ++critical;
+            } else if (finding.level == HealthFinding::Level::Warning) {
+                level = "WARN";
+            }
+            out << "[" << level << "] " << finding.title << " - " << finding.detail << "\n";
+        }
+        if (findings.isEmpty()) {
+            out << "all clear\n";
+        }
+        out.flush();
+        std::exit(critical > 0 ? 1 : 0);
+    }
 
     /*
      * Establish the mechanism for communication with an already running PrismLauncher that uses the same data path.

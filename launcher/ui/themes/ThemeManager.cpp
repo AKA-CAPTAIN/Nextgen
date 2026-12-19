@@ -30,6 +30,10 @@
 #include "ui/themes/CatPack.h"
 #include "ui/themes/CustomTheme.h"
 #include "ui/themes/DarkTheme.h"
+#include "ui/themes/NextgenTheme.h"
+
+#include <QDir>
+#include <QSettings>
 #include "ui/themes/SystemTheme.h"
 
 #include "Application.h"
@@ -146,6 +150,43 @@ void ThemeManager::initializeWidgets()
     auto darkThemeId = addTheme(std::make_unique<DarkTheme>());
     themeDebugLog() << "Loading Built-in Theme:" << darkThemeId;
     themeDebugLog() << "Loading Built-in Theme:" << addTheme(std::make_unique<BrightTheme>());
+
+    // Nextgen gallery: one dark base, one light base and seven accent variants.
+    const struct {
+        const char* id;
+        const char* name;
+        bool dark;
+        const char* accent;
+    } nextgenThemes[] = {
+        { "nextgen-dark", "Nextgen Dark", true, "#7c5cff" },
+        { "nextgen-light", "Nextgen Light", false, "#7c5cff" },
+        { "nextgen-violet", "Nextgen Violet", true, "#a78bfa" },
+        { "nextgen-cyan", "Nextgen Cyan", true, "#22d3ee" },
+        { "nextgen-emerald", "Nextgen Emerald", true, "#34d399" },
+        { "nextgen-amber", "Nextgen Amber", true, "#fbbf24" },
+        { "nextgen-rose", "Nextgen Rose", true, "#fb7185" },
+        { "nextgen-ocean", "Nextgen Ocean", true, "#38bdf8" },
+        { "nextgen-mono", "Nextgen Mono", true, "#cbd5e1" },
+    };
+    for (const auto& theme : nextgenThemes) {
+        auto id = addTheme(std::make_unique<NextgenTheme>(theme.id, QObject::tr(theme.name), theme.dark, QColor(theme.accent)));
+        themeDebugLog() << "Loading Nextgen Theme:" << id;
+    }
+
+    // A theme that follows the desktop's own palette and accent color.
+    {
+        QSettings kdeGlobals(QDir::homePath() + "/.config/kdeglobals", QSettings::IniFormat);
+        QColor accent = kdeGlobals.value("Colors:Selection/BackgroundNormal").value<QColor>();
+        if (!accent.isValid()) {
+            accent = kdeGlobals.value("General/AccentColor").value<QColor>();
+        }
+        if (!accent.isValid()) {
+            accent = m_defaultPalette.color(QPalette::Highlight);
+        }
+        const bool dark = m_defaultPalette.color(QPalette::Window).lightness() < 128;
+        auto id = addTheme(std::make_unique<NextgenTheme>("nextgen-system", QObject::tr("Nextgen System (desktop colors)"), dark, accent));
+        themeDebugLog() << "Loading Nextgen Theme from the desktop palette:" << id;
+    }
 
     themeDebugLog() << "<> Initializing System Widget Themes";
     QStringList styles = QStyleFactory::keys();

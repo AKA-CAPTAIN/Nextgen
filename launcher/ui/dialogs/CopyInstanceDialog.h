@@ -55,6 +55,8 @@ class CopyInstanceDialog : public QDialog {
     void on_copyShaderPacksCheckbox_stateChanged(int state);
     void on_copyServersCheckbox_stateChanged(int state);
     void on_copyModsCheckbox_stateChanged(int state);
+    void on_copyConfigsCheckbox_stateChanged(int state);
+    void on_settingsOnlyButton_clicked();
     void on_copyScreenshotsCheckbox_stateChanged(int state);
     void on_symbolicLinksCheckbox_stateChanged(int state);
     void on_hardLinksCheckbox_stateChanged(int state);

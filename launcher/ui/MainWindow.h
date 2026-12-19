@@ -102,6 +102,10 @@ class MainWindow : public QMainWindow {
 
     void on_actionCopyInstance_triggered();
 
+    void on_actionTransferSettings_triggered();
+
+    void on_actionCheckHealth_triggered();
+
     void on_actionChangeInstGroup_triggered();
 
     void on_actionChangeInstIcon_triggered();

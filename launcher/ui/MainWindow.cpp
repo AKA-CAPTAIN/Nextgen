@@ -94,6 +94,8 @@
 #include "InstanceWindow.h"
 
 #include "ui/dialogs/AboutDialog.h"
+#include "ui/dialogs/ConfigTransferDialog.h"
+#include "ui/dialogs/HealthDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -149,6 +151,20 @@ QString profileInUseFilter(const QString& profile, bool used)
 MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
 {
     ui->setupUi(this);
+
+    // Offer moving in-game settings between instances next to "Copy instance".
+    {
+        auto* transferAction = new QAction(tr("Copy settings to another instance..."), this);
+        connect(transferAction, &QAction::triggered, this, &MainWindow::on_actionTransferSettings_triggered);
+        auto* healthAction = new QAction(tr("Check instance health..."), this);
+        connect(healthAction, &QAction::triggered, this, &MainWindow::on_actionCheckHealth_triggered);
+        for (auto* object : ui->actionCopyInstance->associatedObjects()) {
+            if (auto* menu = qobject_cast<QMenu*>(object)) {
+                menu->insertAction(ui->actionCopyInstance, healthAction);
+                menu->insertAction(ui->actionCopyInstance, transferAction);
+            }
+        }
+    }
 
     setWindowIcon(APPLICATION->logo());
     setWindowTitle(APPLICATION->applicationDisplayName());
@@ -871,6 +887,37 @@ void MainWindow::instanceFromInstanceTask(InstanceTask* rawTask)
 {
     unique_qobject_ptr<Task> task(APPLICATION->instances()->wrapInstanceTask(rawTask));
     runModalTask(task.get());
+}
+
+void MainWindow::on_actionCheckHealth_triggered()
+{
+    if (!m_selectedInstance)
+        return;
+    HealthDialog dialog(m_selectedInstance, this);
+    dialog.exec();
+}
+
+void MainWindow::on_actionTransferSettings_triggered()
+{
+    if (!m_selectedInstance)
+        return;
+
+    QList<BaseInstance*> others;
+    auto* instances = APPLICATION->instances();
+    for (int i = 0; i < instances->count(); ++i) {
+        auto* instance = instances->at(i);
+        if (instance != m_selectedInstance) {
+            others.append(instance);
+        }
+    }
+    if (others.isEmpty()) {
+        CustomMessageBox::selectable(this, tr("No other instance"),
+                                     tr("You need at least one other instance to copy settings to."), QMessageBox::Information)
+            ->exec();
+        return;
+    }
+    ConfigTransferDialog dialog(m_selectedInstance, others, this);
+    dialog.exec();
 }
 
 void MainWindow::on_actionCopyInstance_triggered()

@@ -7,7 +7,7 @@
 bool InstanceCopyPrefs::allTrue() const
 {
     return copySaves && keepPlaytime && copyGameOptions && copyResourcePacks && copyShaderPacks && copyServers && copyMods &&
-           copyScreenshots;
+           copyConfigs && copyScreenshots;
 }
 
 // Returns a single RegEx string of the selected folders/files to filter out (ex: ".minecraft/saves|.minecraft/server.dat")
@@ -39,8 +39,11 @@ QString InstanceCopyPrefs::getSelectedFiltersAsRegex(const QStringList& addition
 
     if (!copyMods)
         filters << "coremods"
-                << "mods"
-                << "config";
+                << "mods";
+
+    if (!copyConfigs)
+        filters << "config"
+                << "defaultconfigs";
 
     if (!copyScreenshots)
         filters << "screenshots";
@@ -88,6 +91,11 @@ bool InstanceCopyPrefs::isCopyShaderPacksEnabled() const
 bool InstanceCopyPrefs::isCopyServersEnabled() const
 {
     return copyServers;
+}
+
+bool InstanceCopyPrefs::isCopyConfigsEnabled() const
+{
+    return copyConfigs;
 }
 
 bool InstanceCopyPrefs::isCopyModsEnabled() const
@@ -159,6 +167,11 @@ void InstanceCopyPrefs::enableCopyServers(bool b)
 void InstanceCopyPrefs::enableCopyMods(bool b)
 {
     copyMods = b;
+}
+
+void InstanceCopyPrefs::enableCopyConfigs(bool b)
+{
+    copyConfigs = b;
 }
 
 void InstanceCopyPrefs::enableCopyScreenshots(bool b)

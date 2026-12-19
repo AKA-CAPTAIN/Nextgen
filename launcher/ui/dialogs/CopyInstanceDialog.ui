@@ -176,10 +176,30 @@
         </property>
        </widget>
       </item>
+      <item row="1" column="0">
+       <widget class="QCheckBox" name="copyConfigsCheckbox">
+        <property name="toolTip">
+         <string>Copy the configs of your mods (config and defaultconfigs folders).</string>
+        </property>
+        <property name="text">
+         <string>Copy mod configs</string>
+        </property>
+       </widget>
+      </item>
       <item row="1" column="1">
        <widget class="QCheckBox" name="copyScreenshotsCheckbox">
         <property name="text">
          <string>Copy screenshots</string>
+        </property>
+       </widget>
+      </item>
+      <item row="7" column="0">
+       <widget class="QPushButton" name="settingsOnlyButton">
+        <property name="toolTip">
+         <string>Keep only in-game settings: options, servers and mod configs.</string>
+        </property>
+        <property name="text">
+         <string>Settings only</string>
         </property>
        </widget>
       </item>

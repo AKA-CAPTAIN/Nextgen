@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop">
+  <id>@Launcher_AppID@</id>
+  <name>Nextgen</name>
+  <summary>Custom Minecraft Launcher to easily manage multiple Minecraft installations at once</summary>
+  <developer id="lol.zulfiqar">
+    <name>Nextgen Contributors</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>GPL-3.0-only</project_license>
+  <description>
+    <p>Nextgen is a custom launcher for Minecraft focused on comfort, safety and power-user features. It is a fork of Prism Launcher.</p>
+    <p>Features:</p>
+    <ul>
+      <li>Manage many isolated Minecraft instances</li>
+      <li>Install game loaders and modpacks, including Modrinth and CurseForge</li>
+      <li>Per-instance Java and performance settings</li>
+      <li>Themes, instance health checks and crash analysis</li>
+      <li>Offline accounts with custom skins and capes</li>
+      <li>Run external games, such as Horizon (Minecraft in Rust)</li>
+    </ul>
+  </description>
+  <url type="homepage">https://zulfiqar.lol</url>
+  <launchable type="desktop-id">@Launcher_AppID@.desktop</launchable>
+  <releases>
+    <release version="0.5.0-nextgen" date="2026-12-19"/>
+  </releases>
+  <content_rating type="oars-1.1"/>
+</component>

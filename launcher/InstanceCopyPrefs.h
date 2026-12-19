@@ -19,6 +19,7 @@ struct InstanceCopyPrefs {
     bool isCopyShaderPacksEnabled() const;
     bool isCopyServersEnabled() const;
     bool isCopyModsEnabled() const;
+    bool isCopyConfigsEnabled() const;
     bool isCopyScreenshotsEnabled() const;
     bool isUseSymLinksEnabled() const;
     bool isLinkRecursivelyEnabled() const;
@@ -33,6 +34,7 @@ struct InstanceCopyPrefs {
     void enableCopyShaderPacks(bool b);
     void enableCopyServers(bool b);
     void enableCopyMods(bool b);
+    void enableCopyConfigs(bool b);
     void enableCopyScreenshots(bool b);
     void enableUseSymLinks(bool b);
     void enableLinkRecursively(bool b);
@@ -54,4 +56,5 @@ struct InstanceCopyPrefs {
     bool useHardLinks = false;
     bool dontLinkSaves = false;
     bool useClone = false;
+    bool copyConfigs = true;
 };
