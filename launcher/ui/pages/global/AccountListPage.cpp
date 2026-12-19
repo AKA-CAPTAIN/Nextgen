@@ -45,6 +45,7 @@
 #include <QDebug>
 
 #include "ui/dialogs/ChooseOfflineNameDialog.h"
+#include "ui/dialogs/OfflineSkinDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
 #include "ui/dialogs/MSALoginDialog.h"
 
@@ -223,7 +224,7 @@ void AccountListPage::updateButtonStates()
     }
     ui->actionRemove->setEnabled(accountIsReady);
     ui->actionSetDefault->setEnabled(accountIsReady);
-    ui->actionManageSkins->setEnabled(accountIsReady && accountIsOnline);
+    ui->actionManageSkins->setEnabled(accountIsReady);
     ui->actionRefresh->setEnabled(accountIsReady && accountIsOnline);
 
     if (m_accounts->defaultAccount().get() == nullptr) {
@@ -244,8 +245,13 @@ void AccountListPage::on_actionManageSkins_triggered()
     if (selection.size() > 0) {
         QModelIndex selected = selection.first();
         MinecraftAccountPtr account = selected.data(AccountList::PointerRole).value<MinecraftAccountPtr>();
-        SkinManageDialog dialog(this, account);
-        dialog.exec();
+        if (account->accountType() == AccountType::Offline) {
+            OfflineSkinDialog dialog(account, this);
+            dialog.exec();
+        } else {
+            SkinManageDialog dialog(this, account);
+            dialog.exec();
+        }
     }
 }
 

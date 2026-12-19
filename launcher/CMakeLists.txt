@@ -28,6 +28,8 @@ set(CORE_SOURCES
     archive/ArchiveReader.h
     skins/SkinStorage.cpp
     skins/SkinStorage.h
+    skins/OfflineSkinApply.cpp
+    skins/OfflineSkinApply.h
     health/InstanceHealth.cpp
     health/InstanceHealth.h
     health/InstanceHealthFix.cpp
@@ -1064,6 +1066,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/PackUpgradeDialog.h
     ui/dialogs/PerfModDialog.cpp
     ui/dialogs/PerfModDialog.h
+    ui/dialogs/OfflineSkinDialog.cpp
+    ui/dialogs/OfflineSkinDialog.h
     ui/dialogs/ConfigTransferDialog.h
     ui/dialogs/CopyInstanceDialog.cpp
     ui/dialogs/CopyInstanceDialog.h

@@ -105,6 +105,7 @@
 #include "ui/dialogs/ImportResourceDialog.h"
 #include "ui/dialogs/NewInstanceDialog.h"
 #include "ui/dialogs/NewsDialog.h"
+#include "ui/dialogs/OfflineSkinDialog.h"
 #include "ui/dialogs/PackUpgradeDialog.h"
 #include "ui/dialogs/PerfModDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
@@ -1515,9 +1516,14 @@ void MainWindow::on_actionManageSkins_triggered()
 {
     auto account = APPLICATION->accounts()->defaultAccount();
 
-    if (account && (account->accountType() == AccountType::MSA) && !account->isActive()) {
-        SkinManageDialog dialog(this, account);
-        dialog.exec();
+    if (account && !account->isActive()) {
+        if (account->accountType() == AccountType::Offline) {
+            OfflineSkinDialog dialog(account, this);
+            dialog.exec();
+        } else if (account->accountType() == AccountType::MSA) {
+            SkinManageDialog dialog(this, account);
+            dialog.exec();
+        }
     }
 }
 
