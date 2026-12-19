@@ -105,6 +105,7 @@
 #include "ui/dialogs/ImportResourceDialog.h"
 #include "ui/dialogs/NewInstanceDialog.h"
 #include "ui/dialogs/NewsDialog.h"
+#include "ui/dialogs/PackUpgradeDialog.h"
 #include "ui/dialogs/ProgressDialog.h"
 #include "ui/dialogs/skins/SkinManageDialog.h"
 #include "ui/instanceview/InstanceDelegate.h"
@@ -158,8 +159,11 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(transferAction, &QAction::triggered, this, &MainWindow::on_actionTransferSettings_triggered);
         auto* healthAction = new QAction(tr("Check instance health..."), this);
         connect(healthAction, &QAction::triggered, this, &MainWindow::on_actionCheckHealth_triggered);
+        auto* upgradeAction = new QAction(tr("Upgrade/Downgrade to version..."), this);
+        connect(upgradeAction, &QAction::triggered, this, &MainWindow::on_actionUpgradeInstance_triggered);
         for (auto* object : ui->actionCopyInstance->associatedObjects()) {
             if (auto* menu = qobject_cast<QMenu*>(object)) {
+                menu->insertAction(ui->actionCopyInstance, upgradeAction);
                 menu->insertAction(ui->actionCopyInstance, healthAction);
                 menu->insertAction(ui->actionCopyInstance, transferAction);
             }
@@ -894,6 +898,14 @@ void MainWindow::on_actionCheckHealth_triggered()
     if (!m_selectedInstance)
         return;
     HealthDialog dialog(m_selectedInstance, this);
+    dialog.exec();
+}
+
+void MainWindow::on_actionUpgradeInstance_triggered()
+{
+    if (!m_selectedInstance)
+        return;
+    PackUpgradeDialog dialog(m_selectedInstance, this);
     dialog.exec();
 }
 

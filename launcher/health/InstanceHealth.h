@@ -40,6 +40,10 @@ struct ModMeta {
 /// returns everything that looks wrong. Never touches the network.
 QVector<HealthFinding> checkInstance(const QString& instanceDir);
 
+/// Reads id/name/version of a mod jar from its fabric.mod.json or
+/// quilt.mod.json. Returns an empty ModMeta when the jar has no usable metadata.
+ModMeta readModMeta(const QString& jarPath, QString* error = nullptr);
+
 // Pure helpers, exposed for the unit tests.
 ModMeta parseFabricMetadata(const QByteArray& json);
 int requiredJavaMajor(const QString& mcVersion);

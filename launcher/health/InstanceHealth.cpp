@@ -150,6 +150,41 @@ bool rangeAllows(const QString& requirement, const QString& version)
     return true;
 }
 
+ModMeta readModMeta(const QString& jarPath, QString* error)
+{
+    ModMeta meta;
+    MMCZip::ArchiveReader reader(jarPath);
+    const auto result = reader.parse([&meta](MMCZip::ArchiveReader::File* file) -> Result<bool> {
+        const QString name = file->filename();
+        if (name == "fabric.mod.json") {
+            const auto data = file->readAll();
+            if (data) {
+                meta = parseFabricMetadata(*data);
+            }
+            return true;
+        }
+        if (name == "quilt.mod.json") {
+            const auto data = file->readAll();
+            if (data) {
+                const auto loader = QJsonDocument::fromJson(*data).object().value("quilt_loader").toObject();
+                meta.id = loader.value("id").toString();
+                meta.version = loader.value("version").toString();
+                meta.name = loader.value("metadata").toObject().value("name").toString();
+                const auto mc = loader.value("depends").toObject().value("minecraft");
+                if (mc.isString()) {
+                    meta.minecraftRequirement = mc.toString();
+                }
+            }
+            return true;
+        }
+        return false;
+    });
+    if (!result && error) {
+        *error = result.error();
+    }
+    return meta;
+}
+
 ModMeta parseFabricMetadata(const QByteArray& json)
 {
     ModMeta meta;
@@ -305,20 +340,10 @@ QVector<HealthFinding> checkInstance(const QString& instanceDir)
             findings.append({ Level::Info, "odd-mod-file:" + name, "Unexpected file in mods/", name });
             continue;
         }
-        ModMeta meta;
-        MMCZip::ArchiveReader reader(info.absoluteFilePath());
-        const auto result = reader.parse([&meta](MMCZip::ArchiveReader::File* file) -> Result<bool> {
-            if (file->filename() == "fabric.mod.json") {
-                const auto data = file->readAll();
-                if (data) {
-                    meta = parseFabricMetadata(*data);
-                }
-                return true;
-            }
-            return false;
-        });
-        if (!result) {
-            findings.append({ Level::Warning, "bad-jar:" + name, "Could not read mod file", result.error() });
+        QString error;
+        const ModMeta meta = readModMeta(info.absoluteFilePath(), &error);
+        if (!error.isEmpty()) {
+            findings.append({ Level::Warning, "bad-jar:" + name, "Could not read mod file", error });
             continue;
         }
         if (meta.id.isEmpty()) {

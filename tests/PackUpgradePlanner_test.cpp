@@ -13,15 +13,18 @@ class PackUpgradePlannerTest : public QObject {
             { "oldmod", "OldMod", "1.0", "oldmod-1.0.jar" },
         };
         const PackTarget target{ "1.21.11", "fabric" };
-        const ModVersionResolver resolver = [](const PackModEntry& mod, const PackTarget&, QString& version, QString& file) -> bool {
+        const ModVersionResolver resolver = [](const PackModEntry& mod, const PackTarget&, PackResolvedVersion& resolved) -> bool {
             if (mod.modId == "sodium") {
-                version = "0.5";
-                file = mod.file;
+                resolved.version = "0.5";
+                resolved.file = mod.file;
                 return true;
             }
             if (mod.modId == "lithium") {
-                version = "0.13";
-                file = "lithium-0.13.jar";
+                resolved.version = "0.13";
+                resolved.file = "lithium-0.13.jar";
+                resolved.downloadUrl = "https://example.invalid/lithium-0.13.jar";
+                resolved.hash = "abc";
+                resolved.hashType = "sha1";
                 return true;
             }
             return false;  // oldmod has no build for this target
@@ -33,16 +36,31 @@ class PackUpgradePlannerTest : public QObject {
         QCOMPARE(plan[1].action, PackPlanItem::Action::Change);
         QCOMPARE(plan[1].newVersion, QString("0.13"));
         QCOMPARE(plan[1].newFile, QString("lithium-0.13.jar"));
+        QCOMPARE(plan[1].downloadUrl, QString("https://example.invalid/lithium-0.13.jar"));
+        QCOMPARE(plan[1].hash, QString("abc"));
         QCOMPARE(plan[2].action, PackPlanItem::Action::Missing);
+    }
+
+    void sameHashIsKeptEvenWhenVersionStringsDiffer()
+    {
+        const QVector<PackModEntry> mods = { { "sodium", "Sodium", "mc1.21-0.6.0", "sodium.jar", "deadbeef" } };
+        const ModVersionResolver resolver = [](const PackModEntry&, const PackTarget&, PackResolvedVersion& resolved) -> bool {
+            resolved.version = "0.6.0";
+            resolved.hash = "deadbeef";
+            return true;
+        };
+        const auto plan = PackUpgradePlanner::buildPlan(mods, { "1.21", "fabric" }, resolver);
+        QCOMPARE(plan.size(), 1);
+        QCOMPARE(plan[0].action, PackPlanItem::Action::Keep);
     }
 
     void resolverSeesTheTarget()
     {
         PackTarget seen;
-        const ModVersionResolver resolver = [&seen](const PackModEntry&, const PackTarget& target, QString& version,
-                                                    QString&) -> bool {
+        const ModVersionResolver resolver = [&seen](const PackModEntry&, const PackTarget& target,
+                                                    PackResolvedVersion& resolved) -> bool {
             seen = target;
-            version = "1.0";
+            resolved.version = "1.0";
             return true;
         };
         const PackTarget target{ "26.2", "neoforge" };

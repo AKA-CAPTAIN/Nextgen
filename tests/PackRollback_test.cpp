@@ -24,12 +24,15 @@ class PackRollbackTest : public QObject {
 
         // break the instance after the snapshot
         write(root.path(), "minecraft/mods/a.jar", "BROKEN");
+        write(root.path(), "minecraft/mods/new-after-snapshot.jar", "extra");
         QFile::remove(root.path() + "/minecraft/config/x.cfg");
 
         const int restored = PackRollback::restoreSnapshot(root.path(), snapshot);
         QCOMPARE(restored, 3);
         QCOMPARE(read(root.path(), "minecraft/mods/a.jar"), QByteArray("jar-a"));
         QCOMPARE(read(root.path(), "minecraft/config/x.cfg"), QByteArray("x=1"));
+        QVERIFY(!QFileInfo::exists(root.path() + "/minecraft/mods/new-after-snapshot.jar"));
+        QVERIFY(QFileInfo::exists(root.path() + "/minecraft/unrelated.txt"));
     }
 
     void snapshotsAreListedNewestFirst()

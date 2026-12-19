@@ -18,6 +18,7 @@
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSet>
 
 namespace {
 
@@ -109,9 +110,23 @@ int restoreSnapshot(const QString& instanceRoot, const QString& snapshotDir)
         return -1;
     }
     const auto manifest = QJsonDocument::fromJson(manifestFile.readAll()).object();
-    int restored = 0;
+    QSet<QString> inSnapshot;
     for (const auto& entry : manifest.value("files").toArray()) {
-        const QString relative = entry.toString();
+        inSnapshot.insert(entry.toString());
+    }
+
+    // A snapshot stands for the exact old state, so files that appeared in the
+    // tracked folders after it was taken have to go too.
+    for (const auto& target : g_snapshotTargets) {
+        for (const QString& relative : filesOf(instanceRoot, target)) {
+            if (!inSnapshot.contains(relative)) {
+                QFile::remove(QDir(instanceRoot).filePath(relative));
+            }
+        }
+    }
+
+    int restored = 0;
+    for (const QString& relative : inSnapshot) {
         const QString from = QDir(snapshotDir).filePath(relative);
         const QString to = QDir(instanceRoot).filePath(relative);
         QDir().mkpath(QFileInfo(to).absolutePath());

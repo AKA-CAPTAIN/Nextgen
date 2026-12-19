@@ -106,6 +106,8 @@ class MainWindow : public QMainWindow {
 
     void on_actionCheckHealth_triggered();
 
+    void on_actionUpgradeInstance_triggered();
+
     void on_actionChangeInstGroup_triggered();
 
     void on_actionChangeInstIcon_triggered();

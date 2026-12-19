@@ -29,6 +29,7 @@ set(TEST_SOURCES
     InstanceHealth_test.cpp
     InstanceConfigTransfer_test.cpp
     PackUpgradePlanner_test.cpp
+    PackUpgradeApply_test.cpp
     PackRollback_test.cpp
     InstanceLockfile_test.cpp
     SkinStorage_test.cpp

@@ -483,6 +483,12 @@ set(API_SOURCES
     modplatform/PackRollback.h
     modplatform/PackUpgradePlanner.cpp
     modplatform/PackUpgradePlanner.h
+    modplatform/PackUpgradeApply.cpp
+    modplatform/PackUpgradeApply.h
+    modplatform/PackUpgradeResolver.cpp
+    modplatform/PackUpgradeResolver.h
+    modplatform/PackUpgradeTask.cpp
+    modplatform/PackUpgradeTask.h
     modplatform/ModIndex.cpp
     modplatform/ResourceType.h
     modplatform/ResourceType.cpp
@@ -1052,6 +1058,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/ConfigTransferDialog.cpp
     ui/dialogs/HealthDialog.cpp
     ui/dialogs/HealthDialog.h
+    ui/dialogs/PackUpgradeDialog.cpp
+    ui/dialogs/PackUpgradeDialog.h
     ui/dialogs/ConfigTransferDialog.h
     ui/dialogs/CopyInstanceDialog.cpp
     ui/dialogs/CopyInstanceDialog.h
