@@ -1069,6 +1069,8 @@ SET(LAUNCHER_SOURCES
     ui/dialogs/PackUpgradeDialog.cpp
     ui/dialogs/PackUpgradeDialog.h
     ui/dialogs/ExternalGameDialog.cpp
+    ui/dialogs/LockfileDialog.cpp
+    ui/dialogs/LockfileDialog.h
     ui/dialogs/ExternalGameDialog.h
     ui/dialogs/PerfModDialog.cpp
     ui/dialogs/PerfModDialog.h

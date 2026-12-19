@@ -296,6 +296,8 @@ class Application : public QApplication {
     QList<QUrl> m_urlsToImport;
     QString m_instanceIdToShowWindowOf;
     QString m_checkInstanceId;
+    QString m_exportInstanceId;
+    QString m_exportOut;
     bool m_showMainWindow = false;
     std::unique_ptr<QFile> logFile;
     std::unique_ptr<LogModel> logModel;

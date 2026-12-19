@@ -109,6 +109,7 @@ class MainWindow : public QMainWindow {
     void on_actionUpgradeInstance_triggered();
 
     void on_actionPerfMods_triggered();
+    void on_actionLockfile_triggered();
     void on_actionNewExternalGame_triggered();
 
     void on_actionChangeInstGroup_triggered();

@@ -39,8 +39,15 @@
 #include "ui_LogPage.h"
 
 #include "Application.h"
+#include "FileSystem.h"
+#include "instancetransfer/InstanceLockfile.h"
+#include "minecraft/auth/AccountList.h"
 
+#include <QDir>
+#include <QFile>
+#include <QFileDialog>
 #include <QIdentityProxyModel>
+#include <QMessageBox>
 #include <QScrollBar>
 #include <QShortcut>
 
@@ -268,6 +275,32 @@ void LogPage::on_btnClear_clicked()
         return;
     m_model->clear();
     m_container->refreshContainer();
+}
+
+void LogPage::on_btnExportAnonymized_clicked()
+{
+    if (!m_model)
+        return;
+
+    QString username = qEnvironmentVariable("USER");
+    if (auto account = APPLICATION->accounts()->defaultAccount()) {
+        username = account->profileName();
+    }
+    const QString anonymized = InstanceLockfileIO::anonymizeLog(m_model->toPlainText(), username, QDir::homePath());
+
+    const QString defaultName = FS::RemoveInvalidFilenameChars(m_instance->name()) + "-anonymized.log";
+    const QString path = QFileDialog::getSaveFileName(this, tr("Export anonymized log"), FS::PathCombine(QDir::homePath(), defaultName),
+                                                      tr("Log files (*.log *.txt);;All files (*)"));
+    if (path.isEmpty()) {
+        return;
+    }
+
+    QFile file(path);
+    if (!file.open(QIODevice::WriteOnly | QIODevice::Truncate) || file.write(anonymized.toUtf8()) < 0) {
+        QMessageBox::warning(this, tr("Export failed"), tr("Could not write %1").arg(path));
+        return;
+    }
+    m_model->append(MessageLevel::Launcher, tr("Anonymized log exported to %1").arg(path));
 }
 
 void LogPage::on_btnBottom_clicked()

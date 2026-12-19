@@ -105,6 +105,16 @@
       </widget>
      </item>
      <item>
+      <widget class="QPushButton" name="btnExportAnonymized">
+       <property name="toolTip">
+        <string>Save the log with usernames, UUIDs, tokens, IP addresses and paths removed</string>
+       </property>
+       <property name="text">
+        <string>Export anonymized...</string>
+       </property>
+      </widget>
+     </item>
+     <item>
       <widget class="QPushButton" name="btnClear">
        <property name="toolTip">
         <string>Clear the log</string>

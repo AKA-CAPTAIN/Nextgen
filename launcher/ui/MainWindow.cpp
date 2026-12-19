@@ -97,6 +97,7 @@
 #include "ui/dialogs/ConfigTransferDialog.h"
 #include "ui/dialogs/ExternalGameDialog.h"
 #include "ui/dialogs/HealthDialog.h"
+#include "ui/dialogs/LockfileDialog.h"
 #include "ui/dialogs/CopyInstanceDialog.h"
 #include "ui/dialogs/CreateShortcutDialog.h"
 #include "ui/dialogs/CustomMessageBox.h"
@@ -166,6 +167,8 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         connect(upgradeAction, &QAction::triggered, this, &MainWindow::on_actionUpgradeInstance_triggered);
         auto* perfAction = new QAction(tr("Recommended performance mods..."), this);
         connect(perfAction, &QAction::triggered, this, &MainWindow::on_actionPerfMods_triggered);
+        auto* lockfileAction = new QAction(tr("Lockfile..."), this);
+        connect(lockfileAction, &QAction::triggered, this, &MainWindow::on_actionLockfile_triggered);
         auto* externalAction = new QAction(tr("New external game..."), this);
         connect(externalAction, &QAction::triggered, this, &MainWindow::on_actionNewExternalGame_triggered);
         for (auto* object : ui->actionAddInstance->associatedObjects()) {
@@ -175,6 +178,7 @@ MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWi
         }
         for (auto* object : ui->actionCopyInstance->associatedObjects()) {
             if (auto* menu = qobject_cast<QMenu*>(object)) {
+                menu->insertAction(ui->actionCopyInstance, lockfileAction);
                 menu->insertAction(ui->actionCopyInstance, perfAction);
                 menu->insertAction(ui->actionCopyInstance, upgradeAction);
                 menu->insertAction(ui->actionCopyInstance, healthAction);
@@ -927,6 +931,14 @@ void MainWindow::on_actionPerfMods_triggered()
     if (!m_selectedInstance)
         return;
     PerfModDialog dialog(m_selectedInstance, this);
+    dialog.exec();
+}
+
+void MainWindow::on_actionLockfile_triggered()
+{
+    if (!m_selectedInstance)
+        return;
+    LockfileDialog dialog(m_selectedInstance, this);
     dialog.exec();
 }
 

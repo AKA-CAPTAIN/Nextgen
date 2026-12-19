@@ -73,6 +73,18 @@ InstanceLockfile create(const QString& instanceRoot)
         }
     }
 
+    QFile config(QDir(instanceRoot).filePath("instance.cfg"));
+    if (config.open(QIODevice::ReadOnly)) {
+        const QString text = QString::fromUtf8(config.readAll());
+        for (const QString& line : text.split('\n')) {
+            if (line.startsWith("JavaVersion=")) {
+                lock.java = line.mid(QStringLiteral("JavaVersion=").size()).trimmed();
+            } else if (lock.java.isEmpty() && line.startsWith("JavaPath=")) {
+                lock.java = line.mid(QStringLiteral("JavaPath=").size()).trimmed();
+            }
+        }
+    }
+
     const QDir mods(modsDirOf(instanceRoot));
     if (mods.exists()) {
         for (const auto& info : mods.entryInfoList({ "*.jar" }, QDir::Files, QDir::Name)) {
@@ -101,6 +113,7 @@ QString toJson(const InstanceLockfile& lock)
     root["minecraft"] = lock.minecraft;
     root["loader"] = lock.loader;
     root["loaderVersion"] = lock.loaderVersion;
+    root["java"] = lock.java;
     root["mods"] = mods;
     return QString::fromUtf8(QJsonDocument(root).toJson(QJsonDocument::Indented));
 }
@@ -112,10 +125,11 @@ InstanceLockfile fromJson(const QString& text)
     lock.minecraft = root.value("minecraft").toString();
     lock.loader = root.value("loader").toString();
     lock.loaderVersion = root.value("loaderVersion").toString();
+    lock.java = root.value("java").toString();
     for (const auto& entry : root.value("mods").toArray()) {
         const auto obj = entry.toObject();
-        lock.mods.append({ obj.value("file").toString(), obj.value("id").toString(),
-                           obj.value("version").toString(), obj.value("sha256").toString() });
+        lock.mods.append(
+            { obj.value("file").toString(), obj.value("id").toString(), obj.value("version").toString(), obj.value("sha256").toString() });
     }
     return lock;
 }
@@ -182,6 +196,13 @@ QString anonymizeLog(const QString& text, const QString& username, const QString
     out.replace(ip, "<ip>");
     static const QRegularExpression email("[\\w.+-]+@[\\w-]+\\.[\\w.]+");
     out.replace(email, "<email>");
+    static const QRegularExpression bearer("(?i)\\bBearer\\s+[A-Za-z0-9._~+/-]+=*");
+    out.replace(bearer, "Bearer <token>");
+    static const QRegularExpression jwt("\\b[A-Za-z0-9_-]{16,}\\.[A-Za-z0-9_-]{10,}\\.[A-Za-z0-9_-]{10,}\\b");
+    out.replace(jwt, "<token>");
+    static const QRegularExpression tokenField(
+        "(?i)\\b(access[_ ]?token|refresh[_ ]?token|session[_ ]?token|client[_ ]?token|authorization)\\s*[:=]\\s*[^\\s,;]+");
+    out.replace(tokenField, "\\1=<token>");
     return out;
 }
 

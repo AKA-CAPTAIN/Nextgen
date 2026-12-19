@@ -15,9 +15,11 @@ class InstanceLockfileTest : public QObject {
               R"({"components":[{"uid":"net.minecraft","version":"1.21.11"},{"uid":"net.fabricmc.fabric-loader","version":"0.16.9"}]})");
         write(root.path(), "minecraft/mods/a.jar", "aaa");
         write(root.path(), "minecraft/mods/b.jar", "bbb");
+        write(root.path(), "instance.cfg", "JavaVersion=Java 21\n");
 
         const auto lock = InstanceLockfileIO::create(root.path());
         QCOMPARE(lock.minecraft, QString("1.21.11"));
+        QCOMPARE(lock.java, QString("Java 21"));
         QCOMPARE(lock.loader, QString("fabric"));
         QCOMPARE(lock.loaderVersion, QString("0.16.9"));
         QCOMPARE(lock.mods.size(), 2);
@@ -31,11 +33,13 @@ class InstanceLockfileTest : public QObject {
         lock.minecraft = "1.21.11";
         lock.loader = "fabric";
         lock.loaderVersion = "0.16.9";
+        lock.java = "Java 21";
         lock.mods.append({ "a.jar", "sodium", "0.6.0", "abcd" });
 
         const auto parsed = InstanceLockfileIO::fromJson(InstanceLockfileIO::toJson(lock));
         QCOMPARE(parsed.minecraft, lock.minecraft);
         QCOMPARE(parsed.loader, lock.loader);
+        QCOMPARE(parsed.java, lock.java);
         QCOMPARE(parsed.mods.size(), 1);
         QCOMPARE(parsed.mods[0].id, QString("sodium"));
         QCOMPARE(parsed.mods[0].sha256, QString("abcd"));
@@ -82,6 +86,16 @@ class InstanceLockfileTest : public QObject {
         QVERIFY(out.contains("<uuid>"));
         QVERIFY(out.contains("<ip>"));
         QVERIFY(out.contains("~/x"));
+
+        const QString secrets =
+            "Authorization: Bearer abcdef123456 access_token=supersecret "
+            "refreshToken=xyz eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMjM0NTY3ODkwIn0.abcdefghijklmnop";
+        const QString clean = InstanceLockfileIO::anonymizeLog(secrets, "", "");
+        QVERIFY(!clean.contains("abcdef123456"));
+        QVERIFY(!clean.contains("supersecret"));
+        QVERIFY(!clean.contains("xyz"));
+        QVERIFY(!clean.contains("eyJhbGciOiJIUzI1NiJ9"));
+        QVERIFY(clean.contains("<token>"));
     }
 
    private:

@@ -80,6 +80,8 @@
 
 #include "ui/pagedialog/PageDialog.h"
 
+#include "MMCZip.h"
+#include "archive/ExportToZipTask.h"
 #include "health/InstanceHealth.h"
 #include "ui/themes/ThemeManager.h"
 
@@ -92,9 +94,9 @@
 
 #include <QAccessible>
 #include <QCommandLineParser>
-#include <QTextStream>
 #include <QDebug>
 #include <QDir>
+#include <QEventLoop>
 #include <QFileInfo>
 #include <QFileOpenEvent>
 #include <QIcon>
@@ -106,6 +108,7 @@
 #include <QStyle>
 #include <QStyleFactory>
 #include <QStyleHints>
+#include <QTextStream>
 #include <QTranslator>
 #include <QWindow>
 #include <utility>
@@ -333,7 +336,9 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
           { "show-window", "Show the main launcher window (useful in combination with --launch)" },
           { { "I", "import" }, "Import instance or resource from specified local path or URL", "url" },
           { "show", "Opens the window for the specified instance (by instance ID)", "show" },
-          { "check", "Check an instance for problems, print the findings and exit", "instance" } });
+          { "check", "Check an instance for problems, print the findings and exit", "instance" },
+          { "instance", "Instance ID for the launch, export or check command", "instance" },
+          { "out", "Output zip file for the export command", "file" } });
     // Has to be positional for some OS to handle that properly
     parser.addPositionalArgument("URL", "Import the resource(s) at the given URL(s) (same as -I / --import)", "[URL...]");
 
@@ -356,13 +361,62 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     m_checkInstanceId = parser.value("check");
     m_showMainWindow = parser.isSet("show-window");
 
+    QStringList positional = parser.positionalArguments();
+    const QString command = positional.isEmpty() ? QString() : positional.first().toLower();
+    const bool knownCommand = command == "launch" || command == "export" || command == "check";
+    if (knownCommand) {
+        positional.removeFirst();
+    }
+    const QString commandInstance = parser.value("instance");
+    if (command == "launch") {
+        if (m_instanceIdToLaunch.isEmpty()) {
+            m_instanceIdToLaunch = commandInstance;
+        }
+        if (m_instanceIdToLaunch.isEmpty()) {
+            std::cerr << "launch needs --instance <id>" << std::endl;
+            m_status = Application::Failed;
+            return;
+        }
+    } else if (command == "check") {
+        if (m_checkInstanceId.isEmpty()) {
+            m_checkInstanceId = commandInstance;
+        }
+        if (m_checkInstanceId.isEmpty()) {
+            std::cerr << "check needs --instance <id>" << std::endl;
+            m_status = Application::Failed;
+            return;
+        }
+    } else if (command == "export") {
+        m_exportInstanceId = commandInstance;
+        m_exportOut = parser.value("out");
+        if (m_exportInstanceId.isEmpty() || m_exportOut.isEmpty()) {
+            std::cerr << "export needs --instance <id> and --out <file.zip>" << std::endl;
+            m_status = Application::Failed;
+            return;
+        }
+    }
+    if (commandInstance.isEmpty() == false && command == "export" && parser.isSet("out")) {
+        // handled above
+    }
+
+    const auto badInstanceId = [](const QString& id) {
+        return id.isEmpty() || id == "." || id == ".." || id.contains('/') || id.contains('\\');
+    };
+    if (!m_exportInstanceId.isEmpty() && badInstanceId(m_exportInstanceId)) {
+        std::cerr << "invalid instance id" << std::endl;
+        m_status = Application::Failed;
+        return;
+    }
+
     for (const auto& url : parser.values("import")) {
         m_urlsToImport.append(normalizeImportUrl(url));
     }
 
     // treat unspecified positional arguments as import urls
-    for (const auto& url : parser.positionalArguments()) {
-        m_urlsToImport.append(normalizeImportUrl(url));
+    if (!knownCommand) {
+        for (const auto& url : positional) {
+            m_urlsToImport.append(normalizeImportUrl(url));
+        }
     }
 
     // error if --launch is missing with --server or --profile
@@ -454,7 +508,47 @@ Application::Application(int& argc, char** argv) : QApplication(argc, argv)
     }
     m_dataPath = dataPath;
 
+    if (!m_exportInstanceId.isEmpty()) {
+        const QString instanceRoot = FS::PathCombine(m_dataPath, "instances", m_exportInstanceId);
+        if (!QDir(instanceRoot).exists()) {
+            std::cerr << "instance not found: " << m_exportInstanceId.toStdString() << std::endl;
+            std::exit(1);
+        }
+        QFileInfoList files;
+        if (!MMCZip::collectFileListRecursively(instanceRoot, nullptr, &files, nullptr)) {
+            std::cerr << "unable to read instance folder" << std::endl;
+            std::exit(1);
+        }
+        const QString output = QFileInfo(m_exportOut).absoluteFilePath();
+        QDir().mkpath(QFileInfo(output).absolutePath());
+        auto task = makeShared<MMCZip::ExportToZipTask>(output, instanceRoot, files, "", true);
+        QEventLoop loop;
+        bool ok = false;
+        QString error;
+        QObject::connect(task.get(), &Task::succeeded, &loop, [&] {
+            ok = true;
+            loop.quit();
+        });
+        QObject::connect(task.get(), &Task::failed, &loop, [&](const QString& reason) {
+            error = reason;
+            loop.quit();
+        });
+        task->start();
+        loop.exec();
+        if (!ok) {
+            std::cerr << "export failed: " << error.toStdString() << std::endl;
+            std::exit(1);
+        }
+        QTextStream(stdout) << "exported " << m_exportInstanceId << " to " << output << "\n";
+        std::exit(0);
+    }
+
     if (!m_checkInstanceId.isEmpty()) {
+        const QString findingsId = m_checkInstanceId;
+        if (findingsId == "." || findingsId == ".." || findingsId.contains('/') || findingsId.contains('\\')) {
+            std::cerr << "invalid instance id" << std::endl;
+            std::exit(1);
+        }
         const auto findings = InstanceHealth::checkInstance(FS::PathCombine(m_dataPath, "instances", m_checkInstanceId));
         QTextStream out(stdout);
         int critical = 0;

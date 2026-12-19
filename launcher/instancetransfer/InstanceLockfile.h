@@ -26,6 +26,7 @@ struct InstanceLockfile {
     QString minecraft;
     QString loader;
     QString loaderVersion;
+    QString java;
     QVector<LockfileMod> mods;
 };
 
@@ -42,9 +43,9 @@ InstanceLockfile read(const QString& instanceRoot);
 
 /// Compares a lockfile with what is on disk.
 struct Diff {
-    QStringList missing;   // in the lockfile, absent on disk
-    QStringList changed;   // present but the hash differs
-    QStringList extra;     // on disk, not in the lockfile
+    QStringList missing;  // in the lockfile, absent on disk
+    QStringList changed;  // present but the hash differs
+    QStringList extra;    // on disk, not in the lockfile
 };
 Diff compare(const QString& instanceRoot, const InstanceLockfile& lock);
 
