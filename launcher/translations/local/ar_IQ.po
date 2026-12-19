@@ -194,3 +194,48 @@ msgstr "لا شي"
 msgid "yes"
 msgstr "إي"
 
+msgid "&Cancel"
+msgstr "&إلغاء"
+
+msgid "&Create instance"
+msgstr "&أنشئ نسخة"
+
+msgid "&Delete group"
+msgstr "&احذف المجموعة"
+
+msgid "&Finish"
+msgstr "&خلاص"
+
+msgid "&Kill"
+msgstr "&أوقف"
+
+msgid "&Launch"
+msgstr "&شغّل"
+
+msgid "&Next >"
+msgstr "&التالي >"
+
+msgid "&No Profiler"
+msgstr "&بدون بروفايلر"
+
+msgid "&OK"
+msgstr "&زين"
+
+msgid "&Play"
+msgstr "&العب"
+
+msgid "&Refresh"
+msgstr "&حدّث"
+
+msgid "&Reload"
+msgstr "&أعد التحميل"
+
+msgid "&Remember my choice"
+msgstr "&تذكر اختياري"
+
+msgid "&Rename group"
+msgstr "&غيّر اسم المجموعة"
+
+msgid "&Restart"
+msgstr "&أعد التشغيل"
+

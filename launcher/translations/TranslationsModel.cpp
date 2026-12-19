@@ -488,7 +488,10 @@ bool TranslationsModel::selectLanguage(QString key) const
     }
 
     if (!langPtr.has_value()) {
-        qWarning() << "Selected invalid language" << key << ", defaulting to" << g_defaultLangCode;
+        // An empty key just means "no language chosen yet" - nothing to warn about.
+        if (!langCode.isEmpty()) {
+            qWarning() << "Selected invalid language" << key << ", defaulting to" << g_defaultLangCode;
+        }
         langCode = g_defaultLangCode;
     } else {
         langCode = langPtr->key;
@@ -606,6 +609,9 @@ void TranslationsModel::downloadIndex()
 
 void TranslationsModel::updateLanguage(const QString& key)
 {
+    if (key.isEmpty()) {
+        return;
+    }
     if (key == g_defaultLangCode) {
         qWarning() << "Cannot update builtin language" << key;
         return;
